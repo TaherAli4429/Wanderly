@@ -165,6 +165,17 @@ describe('Wanderly 2.0 Frontend Unit & Client Integration', () => {
     assert.equal(nativeRt.appConstants.APP_CONFIG.apiBaseUrl, 'http://10.10.5.135:8000/api/v1');
     const iosRt = buildFrontendRuntime('', 'ios');
     assert.equal(iosRt.appConstants.APP_CONFIG.apiBaseUrl, 'http://10.10.5.135:8000/api/v1');
+
+    // Missing /api/v1 suffix must be normalized automatically (prevents 404 on /auth/register).
+    const bareOriginRt = buildFrontendRuntime('https://wanderly-v2-api.onrender.com/', 'web');
+    assert.equal(
+      bareOriginRt.appConstants.APP_CONFIG.apiBaseUrl,
+      'https://wanderly-v2-api.onrender.com/api/v1'
+    );
+    assert.equal(
+      bareOriginRt.apiEndpoints.API_ENDPOINTS.auth.register,
+      'https://wanderly-v2-api.onrender.com/api/v1/auth/register'
+    );
   });
 
   it('preserves legacy Zod validation error messages for auth and password change', () => {

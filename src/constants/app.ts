@@ -4,12 +4,21 @@ import { formatCurrency } from '@/utils/format';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
+function normalizeApiBaseUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim().replace(/\/+$/, '');
+  if (!trimmed) return '';
+  if (/\/api\/v\d+$/i.test(trimmed)) {
+    return trimmed;
+  }
+  return `${trimmed}/api/v1`;
+}
+
 function resolveDefaultApiBaseUrl(): string {
   const configured = process.env.EXPO_PUBLIC_API_URL?.trim();
 
   if (Platform.OS === 'web') {
     if (configured) {
-      return configured.replace(/\/+$/, '');
+      return normalizeApiBaseUrl(configured);
     }
     if (__DEV__ && typeof window !== 'undefined' && window.location?.hostname) {
       const host = window.location.hostname;
@@ -27,7 +36,7 @@ function resolveDefaultApiBaseUrl(): string {
 
   // Native (Android / iOS Expo Go): never target localhost/loopback in dev mode.
   if (configured && !/\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(configured)) {
-    return configured.replace(/\/+$/, '');
+    return normalizeApiBaseUrl(configured);
   }
 
   if (__DEV__) {
