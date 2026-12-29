@@ -154,25 +154,18 @@ export default function RegisterScreen() {
 
   const heroHeight = Math.min(Math.max(Math.round(height * 0.23), 152), 240);
 
-  return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <StatusBar style="light" />
-      <KeyboardAvoidingView
-        style={styles.root}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-          <Animated.ScrollView
-            ref={scrollRef}
-            bounces={false}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{
-              flexGrow: 1,
-              paddingBottom: Math.max(insets.bottom, spacing.xl),
-            }}
-          >
+  const scrollContent = (
+    <Animated.ScrollView
+      ref={scrollRef}
+      bounces={false}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{
+        flexGrow: 1,
+        paddingBottom: Math.max(insets.bottom, spacing.xl),
+      }}
+    >
             {/* Editorial Photo Header */}
             <View style={[styles.hero, { height: heroHeight, backgroundColor: colors.navyAnchor }]}>
               <AppImage
@@ -516,8 +509,23 @@ export default function RegisterScreen() {
                 </Pressable>
               </StaggerView>
             </Animated.View>
-          </Animated.ScrollView>
-        </TouchableWithoutFeedback>
+    </Animated.ScrollView>
+  );
+
+  return (
+    <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <StatusBar style="light" />
+      <KeyboardAvoidingView
+        style={styles.root}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        {Platform.OS === 'web' ? (
+          scrollContent
+        ) : (
+          <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+            {scrollContent}
+          </TouchableWithoutFeedback>
+        )}
       </KeyboardAvoidingView>
 
       <TermsSheet

@@ -115,7 +115,7 @@ export function ScreenWrapper({
   );
 
   const nonScrollBody =
-    keyboardAware && !scrollable ? (
+    keyboardAware && !scrollable && Platform.OS !== 'web' ? (
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
         <View style={styles.flex}>{innerContent}</View>
       </TouchableWithoutFeedback>

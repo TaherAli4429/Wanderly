@@ -169,27 +169,20 @@ export default function LoginScreen() {
 
   const heroHeight = Math.min(Math.max(Math.round(height * 0.27), 164), 288);
 
-  return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <StatusBar style="light" />
-      <KeyboardAvoidingView
-        style={styles.root}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-          <Animated.ScrollView
-            ref={scrollRef}
-            bounces={false}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
-            showsVerticalScrollIndicator={false}
-            onScroll={scrollHandler}
-            scrollEventThrottle={16}
-            contentContainerStyle={{
-              flexGrow: 1,
-              paddingBottom: Math.max(insets.bottom, spacing.xl),
-            }}
-          >
+  const scrollContent = (
+    <Animated.ScrollView
+      ref={scrollRef}
+      bounces={false}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      showsVerticalScrollIndicator={false}
+      onScroll={scrollHandler}
+      scrollEventThrottle={16}
+      contentContainerStyle={{
+        flexGrow: 1,
+        paddingBottom: Math.max(insets.bottom, spacing.xl),
+      }}
+    >
             {/* Editorial Parallax Photo Header */}
             <View style={[styles.hero, { height: heroHeight, backgroundColor: colors.navyAnchor }]}>
               <Animated.View style={[StyleSheet.absoluteFill, heroParallaxStyle]}>
@@ -521,8 +514,23 @@ export default function LoginScreen() {
                 </Pressable>
               </StaggerView>
             </Animated.View>
-          </Animated.ScrollView>
-        </TouchableWithoutFeedback>
+    </Animated.ScrollView>
+  );
+
+  return (
+    <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <StatusBar style="light" />
+      <KeyboardAvoidingView
+        style={styles.root}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        {Platform.OS === 'web' ? (
+          scrollContent
+        ) : (
+          <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+            {scrollContent}
+          </TouchableWithoutFeedback>
+        )}
       </KeyboardAvoidingView>
 
       <ForgotPasswordSheet
