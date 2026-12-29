@@ -1,9 +1,55 @@
-# Phase 1: Provision ONLY the new PostgreSQL database (wanderly_v2_db).
-# Phase 2 (after local backup is restored and verified) will re-enable the
-# `wanderly-api` FastAPI web service and attach it to `wanderly-postgres`.
+# Phase 2: Full Render Blueprint — attaches the existing FastAPI web service
+# (`wanderly-api`) to the ALREADY-CREATED & VERIFIED `wanderly-postgres`
+# database (`wanderly_v2_db`). Do not rename or remove the database entry
+# below so Render reuses the existing PostgreSQL instance.
 databases:
   - name: wanderly-postgres
     databaseName: wanderly_v2_db
     user: wanderly_user
     plan: free
     region: singapore
+
+services:
+  - type: web
+    name: wanderly-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    region: singapore
+    branch: master
+    healthCheckPath: /api/v1/health
+    buildCommand: pip install -r requirements.txt
+    startCommand: >-
+      python -m alembic current &&
+      python -m alembic upgrade head &&
+      python scripts/verify_db.py &&
+      uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: APP_NAME
+        value: Wanderly
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: API_V1_PREFIX
+        value: /api/v1
+      - key: DATABASE_URL
+        fromDatabase:
+          name: wanderly-postgres
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "30"
+      - key: REFRESH_TOKEN_EXPIRE_DAYS
+        value: "30"
+      - key: PASSWORD_RESET_TOKEN_EXPIRE_MINUTES
+        value: "30"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: EMAIL_PROVIDER
+        value: console
