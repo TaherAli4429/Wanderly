@@ -1,5 +1,5 @@
 # Phase 2: Full Render Blueprint — attaches the existing FastAPI web service
-# (`wanderly-api`) to the ALREADY-CREATED & VERIFIED `wanderly-postgres`
+# (`wanderly-v2-api`) to the ALREADY-CREATED & VERIFIED `wanderly-postgres`
 # database (`wanderly_v2_db`). Do not rename or remove the database entry
 # below so Render reuses the existing PostgreSQL instance.
 databases:
@@ -11,7 +11,7 @@ databases:
 
 services:
   - type: web
-    name: wanderly-api
+    name: wanderly-v2-api
     runtime: python
     rootDir: backend
     plan: free
