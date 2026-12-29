@@ -22,7 +22,7 @@ function resolveDefaultApiBaseUrl(): string {
     }
     return __DEV__
       ? 'http://localhost:8000/api/v1'
-      : 'https://wanderly-api-7s5j.onrender.com/api/v1';
+      : 'https://wanderly-v2-api.onrender.com/api/v1';
   }
 
   // Native (Android / iOS Expo Go): never target localhost/loopback in dev mode.
@@ -44,7 +44,7 @@ function resolveDefaultApiBaseUrl(): string {
     return 'http://10.10.5.135:8000/api/v1';
   }
 
-  return 'https://wanderly-api-7s5j.onrender.com/api/v1';
+  return 'https://wanderly-v2-api.onrender.com/api/v1';
 }
 
 export const APP_CONFIG = {
