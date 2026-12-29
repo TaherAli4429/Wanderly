@@ -43,7 +43,11 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
     application = FastAPI(
         title=f"{settings.app_name} API",
         version="2.0.0",
-        description="Wanderly 2.0 travel concierge backend API — Phase 1: Authentication & User Profiles.",
+        description=(
+            "Wanderly 2.0 travel concierge backend API — Authentication, Users, "
+            "Destinations, Favorites, Reviews, Notifications, Trips & Itinerary, "
+            "Cash on Delivery Bookings, and Admin Payment Management."
+        ),
         docs_url=f"{settings.api_v1_prefix}/docs",
         openapi_url=f"{settings.api_v1_prefix}/openapi.json",
         redoc_url=f"{settings.api_v1_prefix}/redoc",

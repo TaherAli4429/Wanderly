@@ -2,7 +2,8 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
+from fastapi.responses import JSONResponse
 
 from app.core.config import Settings
 from app.core.dependencies import get_app_settings
@@ -20,10 +21,10 @@ router = APIRouter(tags=["Health"])
 )
 def health_check(
     settings: Annotated[Settings, Depends(get_app_settings)],
-) -> ApiResponse[HealthData]:
+) -> ApiResponse[HealthData] | JSONResponse:
     db_connected = check_database_connectivity()
-    return ApiResponse[HealthData](
-        success=True,
+    payload = ApiResponse[HealthData](
+        success=db_connected,
         message="Service healthy" if db_connected else "Service running; database unavailable",
         data=HealthData(
             status="ok" if db_connected else "degraded",
@@ -31,3 +32,9 @@ def health_check(
             database="connected" if db_connected else "unavailable",
         ),
     )
+    if not db_connected:
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content=payload.model_dump(by_alias=True),
+        )
+    return payload
